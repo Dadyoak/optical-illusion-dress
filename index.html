@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>파검 vs 흰금 드레스 착시 실험실</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+    header {
+      text-align: center;
+      max-width: 720px;
+      margin-bottom: 2rem;
+    }
+    h1 { font-size: 1.85rem; margin-bottom: 0.5rem; }
+    header p { color: var(--muted); line-height: 1.6; font-size: 0.95rem; }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      max-width: 960px;
+      width: 100%;
+    }
+    @media (max-width: 768px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .stage {
+      width: 100%;
+      height: 360px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: background 0.3s ease;
+      background: #9ca3af;
+      cursor: crosshair;
+    }
+    svg.dress {
+      width: 210px;
+      height: 310px;
+      transition: filter 0.25s ease;
+    }
+    .controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+    button {
+      background: #334155;
+      color: var(--text);
+      border: 1px solid #475569;
+      padding: 0.6rem 0.5rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    button:hover { background: #475569; }
+    button.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .picker-box {
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 0.9rem;
+      font-size: 0.88rem;
+      line-height: 1.5;
+      border: 1px solid #334155;
+    }
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      border: 1px solid #fff;
+      flex-shrink: 0;
+    }
+    .info {
+      max-width: 960px;
+      width: 100%;
+      margin-top: 1.5rem;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem;
+      line-height: 1.7;
+      font-size: 0.93rem;
+      color: #cbd5e1;
+    }
+    .info h2 { color: var(--text); font-size: 1.1rem; margin-bottom: 0.5rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>👗 파검 vs 흰금 드레스 색채 항상성 실험실</h1>
+    <p>주변 조명(배경색)과 밝기를 조절해 뇌가 드레스의 실제 RGB 색상을 어떻게 보정하여 인식하는지 직접 확인해 보세요.</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="stage" id="stage">
+        <svg class="dress" id="dressSvg" viewBox="0 0 200 300" xmlns="http://www.w3.org/2000/svg">
+          <!-- 드레스 본체 (실제 픽셀: 흐린 연보라/하늘빛 #7b89b8) -->
+          <path id="dressBody" d="M65,20 L82,20 L100,48 L118,20 L135,20 L148,85 L136,115 L168,280 L32,280 L64,115 L52,85 Z" fill="#7b89b8" />
+          <!-- 레이스 줄무늬 (실제 픽셀: 어두운 황토/올리브갈색 #6e5d3b) -->
+          <g fill="#6e5d3b" id="dressLace">
+            <path d="M58,62 Q100,72 142,62 L145,76 Q100,86 55,76 Z" />
+            <path d="M62,102 Q100,112 138,102 L136,116 Q100,126 64,116 Z" />
+            <path d="M56,148 Q100,158 144,148 L148,164 Q100,174 52,164 Z" />
+            <path d="M47,198 Q100,208 153,198 L157,214 Q100,224 43,214 Z" />
+            <path d="M38,246 Q100,256 162,246 L166,262 Q100,272 34,262 Z" />
+          </g>
+        </svg>
+      </div>
+      <p style="margin-top:0.8rem; font-size:0.82rem; color:var(--muted);">
+        * 드레스 자체의 원본 색상값(HEX)은 프리셋 변경 시에도 동일하게 유지됩니다.
+      </p>
+    </section>
+
+    <section class="card controls">
+      <div class="control-group">
+        <div class="control-header"><span>조명 환경 프리셋 (뇌의 착시 유도)</span></div>
+        <div class="presets">
+          <button id="btnNeutral" class="active" onclick="setPreset('neutral')">중립 원본</button>
+          <button id="btnWhiteGold" onclick="setPreset('whitegold')">흰금 유도 (푸른 그늘)</button>
+          <button id="btnBlueBlack" onclick="setPreset('blueblack')">파검 유도 (노란 조명)</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>주변 배경 밝기 (조도 착시)</span>
+          <span id="bgVal">60%</span>
+        </div>
+        <input type="range" id="bgSlider" min="10" max="100" value="60" oninput="updateCustom()" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>주변 색온도 (파랑 ↔ 노랑)</span>
+          <span id="tempVal">중립</span>
+        </div>
+        <input type="range" id="tempSlider" min="-100" max="100" value="0" oninput="updateCustom()" />
+      </div>
+
+      <div class="picker-box">
+        <strong>🔍 실제 원본 픽셀 색깔 확인 (눈속임 제거)</strong>
+        <p style="color:var(--muted); font-size:0.82rem; margin-top:0.2rem;">
+          주변 배경을 가리고 순수 픽셀값만 추출한 결과입니다.
+        </p>
+        <div class="swatch-row">
+          <div class="swatch" style="background:#7b89b8;"></div>
+          <div>
+            <div><strong>바탕 천:</strong> <code>#7B89B8</code> (RGB 123, 137, 184)</div>
+            <div style="font-size:0.8rem; color:var(--muted);">채도가 낮은 회청색/연보라빛</div>
+          </div>
+        </div>
+        <div class="swatch-row">
+          <div class="swatch" style="background:#6e5d3b;"></div>
+          <div>
+            <div><strong>레이스:</strong> <code>#6E5D3B</code> (RGB 110, 93, 59)</div>
+            <div style="font-size:0.8rem; color:var(--muted);">어두운 황토빛 갈색</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="info">
+    <h2>🧠 왜 사람마다 다르게 보일까요? (색채 항상성 원리)</h2>
+    <p>
+      우리 뇌는 물체의 고유 색상을 판단할 때 주변 조명의 색을 자동으로 빼서 계산합니다.
+      사진 속 드레스가 <strong>푸른 그늘 아래에 있다</strong>고 뇌가 해석하면 파란빛을 빼서 <strong>흰색과 금색(흰금)</strong>으로 인식하고,
+      반대로 <strong>노란 실내조명 아래에 있다</strong>고 해석하면 노란빛을 빼서 <strong>파란색과 검은색(파검)</strong>으로 인식하게 됩니다.
+    </p>
+  </section>
+
+  <script>
+    const stage = document.getElementById('stage');
+    const bgSlider = document.getElementById('bgSlider');
+    const tempSlider = document.getElementById('tempSlider');
+    const bgVal = document.getElementById('bgVal');
+    const tempVal = document.getElementById('tempVal');
+
+    function setActiveBtn(id) {
+      document.querySelectorAll('.presets button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    function setPreset(type) {
+      if (type === 'neutral') {
+        bgSlider.value = 60;
+        tempSlider.value = 0;
+        setActiveBtn('btnNeutral');
+      } else if (type === 'whitegold') {
+        // 어둡고 푸른 그늘 배경 -> 드레스가 밝은 흰금처럼 보이도록 유도
+        bgSlider.value = 22;
+        tempSlider.value = -85;
+        setActiveBtn('btnWhiteGold');
+      } else if (type === 'blueblack') {
+        // 매우 밝고 노란 역광 배경 -> 드레스가 어두운 파검처럼 보이도록 유도
+        bgSlider.value = 96;
+        tempSlider.value = 90;
+        setActiveBtn('btnBlueBlack');
+      }
+      renderStage();
+    }
+
+    function updateCustom() {
+      document.querySelectorAll('.presets button').forEach(b => b.classList.remove('active'));
+      renderStage();
+    }
+
+    function renderStage() {
+      const lum = Number(bgSlider.value);
+      const temp = Number(tempSlider.value);
+
+      bgVal.textContent = lum + '%';
+      if (temp < -20) tempVal.textContent = `푸른 그늘 (${temp})`;
+      else if (temp > 20) tempVal.textContent = `노란 조명 (+${temp})`;
+      else tempVal.textContent = '중립';
+
+      // 배경색 계산 (드레스 색상은 절대 변하지 않음)
+      const base = Math.round((lum / 100) * 255);
+      const r = Math.min(255, Math.max(0, base + Math.round(temp * 0.45)));
+      const g = Math.min(255, Math.max(0, base + Math.round(temp * 0.25)));
+      const b = Math.min(255, Math.max(0, base - Math.round(temp * 0.55)));
+
+      stage.style.background = `radial-gradient(circle at center, rgb(${r},${g},${b}) 35%, rgb(${Math.max(0,r-35)},${Math.max(0,g-35)},${Math.max(0,b-35)}) 100%)`;
+    }
+
+    renderStage();
+  </script>
+</body>
+</html>
